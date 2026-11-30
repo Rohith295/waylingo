@@ -26,6 +26,16 @@ go_platform() {
   esac
 }
 
+# llvm-objcopy handles both ELF and Mach-O archives: rustup's llvm-tools
+# component, or one on PATH, or $LLVM_OBJCOPY.
+llvm_objcopy() {
+  local found
+  found=${LLVM_OBJCOPY:-$(find "$(rustc --print sysroot)/lib/rustlib" -name llvm-objcopy -type f 2>/dev/null | head -1)}
+  found=${found:-$(command -v llvm-objcopy || true)}
+  [ -n "$found" ] || { echo "llvm-objcopy not found: rustup component add llvm-tools" >&2; exit 2; }
+  echo "$found"
+}
+
 pin_uniffi() {
   backup=$(mktemp -d)
   cp Cargo.lock crates/waylingo-ffi/Cargo.toml "$backup/"
@@ -68,11 +78,13 @@ case "${1:-}" in
     mkdir -p "$dest"
     cp "target/$target/release/libwaylingo_ffi.a" "$dest/"
     # Rust's prebuilt standard library carries LLVM bitcode sections, and cgo
-    # refuses ELF archives that contain them ("disallowed LTO section .llvmbc").
-    # The machine code is all there; only the bitcode goes.
+    # refuses archives that contain them ("disallowed LTO section"). The machine
+    # code is all there; only the bitcode goes.
     case "$target" in
-      *-linux-*) objcopy --remove-section=.llvmbc --remove-section=.llvmcmd "$dest/libwaylingo_ffi.a" ;;
+      *-linux-*) sections=(.llvmbc .llvmcmd) ;;
+      *) sections=(__LLVM,__bitcode __LLVM,__cmdline) ;;
     esac
+    "$(llvm_objcopy)" "${sections[@]/#/--remove-section=}" "$dest/libwaylingo_ffi.a"
     ;;
   *)
     sed -n '2,6p' "$0"
