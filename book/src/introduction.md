@@ -17,14 +17,14 @@ The end user can then pick another place for a stop, skip a stop, or choose anot
 match for an ambiguous place name. Waylingo builds the new route from the previous
 result without calling the LLM again.
 
-Waylingo runs in **Android apps (Kotlin), iOS and macOS apps (Swift), Python and
+Waylingo runs in **Android apps (Kotlin), iOS and macOS apps (Swift), Python, Go and
 Rust**: the engine is written in Rust, and the same API is generated for the other
-three languages. [Quick start](quick-start.md) shows each one, and
+four languages. [Quick start](quick-start.md) shows each one, and
 [Try the demo](demo.md) runs it in your browser with your own keys.
 
 Status: preview, version 0.1.2. The engine, the TomTom and HERE adapters and the
-Python, Swift and Kotlin bindings work and have tests. Packages are on PyPI, Maven
-Central, crates.io and Swift Package Manager; the API may still change before 1.0.
+Python, Swift, Kotlin and Go bindings work and have tests. Packages are on PyPI, Maven
+Central, crates.io, Swift Package Manager and the Go module proxy; the API may still change before 1.0.
 
 ## The problem
 
@@ -100,7 +100,7 @@ you can check. Where something is not built yet, or has a known gap, the text sa
 | `waylingo-providers` | TomTom and HERE adapters: pure request builders and response parsers |
 | `waylingo-http` | Request and response descriptions shared by the engine and hosts |
 | `waylingo-reqwest` | Ready-made hosts (blocking and async) that send the engine's requests |
-| `waylingo-ffi` | Python, Swift and Kotlin bindings generated with UniFFI |
+| `waylingo-ffi` | Python, Swift, Kotlin and Go bindings generated with UniFFI |
 
 Licensed under Apache-2.0 or MIT, at your option. The project does not accept pull
 requests; issues and discussions are open.

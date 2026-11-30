@@ -59,7 +59,9 @@ secrets and no network tests:
   depend on each other in either direction;
 * Python: build the wheel with maturin, install it, run the offline test;
 * Kotlin: build the library, generate the Kotlin bindings, compile and test them on the
-  JVM with Gradle.
+  JVM with Gradle;
+* Go: build the module with `go/build.sh` (Linux and macOS), then `gofmt`, `go vet` and
+  the offline tests.
 
 The workspace lints forbid `unsafe` code in every crate except `waylingo-ffi`
 (`Cargo.toml`), whose generated UniFFI scaffolding needs it; the hand-written code in
@@ -84,6 +86,14 @@ With `publish` on, it also points `Package.swift` at the release, commits the Sw
 source, tags the version, creates the GitHub Release with the XCFramework and the AAR,
 and publishes to PyPI (trusted publishing, no stored token) and Maven Central. Each
 publish job runs in a GitHub environment that can require a manual approval.
+
+The Go module is released from its own repository,
+[Rohith295/waylingo-go](https://github.com/Rohith295/waylingo-go), so the main release
+does not need a token for it. After a release here, run that repository's `release`
+workflow with the same version. It checks out this repository at the version tag,
+builds the static library on Linux (x86_64, arm64) and macOS (arm64, x86_64) and the
+Go bindings with `go/build.sh`, runs the tests on each platform, and, with `publish`
+on, pushes the tag `v<version>` with the module in it.
 
 Version 0.1.0 was released this way. The crates are published to crates.io by hand
 with `cargo publish`, not by the workflow.

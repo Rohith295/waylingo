@@ -1,5 +1,5 @@
-# Every push and pull request: Rust tests and lints, the Python wheel, and the
-# Kotlin bindings compiled and tested on the JVM. No secrets, no network tests.
+# Every push and pull request: Rust tests and lints, the Python wheel, the Go module,
+# and the Kotlin bindings compiled and tested on the JVM. No secrets, no network tests.
 name: ci
 
 on:
@@ -50,6 +50,35 @@ jobs:
       - name: Offline checks
         working-directory: crates/waylingo-ffi
         run: .venv/bin/python tests/python/test_offline.py
+
+  # The Go module, built as Rohith295/waylingo-go's release workflow builds it
+  # (UniFFI 0.31 for the Go generator; see go/build.sh), and its offline tests.
+  go:
+    strategy:
+      matrix:
+        os: [ubuntu-22.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - name: Build the module
+        run: |
+          go/build.sh bindings "$RUNNER_TEMP/waylingo-go"
+          go/build.sh lib "$(rustc -vV | sed -n 's/^host: //p')" "$RUNNER_TEMP/waylingo-go"
+          git diff --exit-code Cargo.lock crates/waylingo-ffi/Cargo.toml
+      - name: Vet and test
+        working-directory: ${{ runner.temp }}/waylingo-go
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test -count=1 ./...
 
   kotlin-jvm:
     runs-on: ubuntu-latest

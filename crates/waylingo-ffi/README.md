@@ -1,6 +1,6 @@
-# Waylingo bindings: Python, Swift, Kotlin
+# Waylingo bindings: Python, Swift, Kotlin, Go
 
-The same API in all three languages, generated with
+The same API in all four languages, generated with
 [UniFFI](https://mozilla.github.io/uniffi-rs/) from this crate.
 
 ```text
@@ -12,8 +12,8 @@ You bring two keys: your map provider's (TomTom or HERE) and your LLM provider's
 (Anthropic, OpenAI, Gemini, or any OpenAI-compatible server). The LLM only reads
 the request text; map data never reaches it.
 
-Status: Python and Swift (macOS) are built and tested live. Kotlin is compiled and
-tested on the JVM in CI. iOS and Android device builds are documented below but not
+Status: Python, Swift (macOS) and Go are built and tested live. Kotlin is compiled and
+tested on the JVM in CI; Go's offline tests run in CI on Linux and macOS. iOS and Android device builds are documented below but not
 yet verified on a device.
 
 ## The loop in an app
@@ -142,6 +142,21 @@ val app = Waylingo(
 val out = app.plan(TripInput(query = "Drive to Utrecht, coffee halfway",
     currentLocation = LatLng(52.3702, 4.8952)))   // a suspend function
 ```
+
+## Go
+
+The Go module is built by `go/build.sh` in the repository root, which pins UniFFI 0.31
+for the Go generator ([uniffi-bindgen-go](https://github.com/NordSecurity/uniffi-bindgen-go))
+during the build only:
+
+```bash
+go/build.sh bindings /tmp/waylingo-go
+go/build.sh lib aarch64-apple-darwin /tmp/waylingo-go   # or your platform's Rust target
+cd /tmp/waylingo-go && go test ./...
+```
+
+Users install it with `go get github.com/Rohith295/waylingo-go`; see the
+[quick start](https://rohith295.github.io/waylingo/quick-start.html#go).
 
 ## Errors
 

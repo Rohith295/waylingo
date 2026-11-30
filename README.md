@@ -21,7 +21,7 @@ one serving Waylingo's own fine-tuned parser model). Map data never reaches the 
 ## Status
 
 Preview, version 0.1.2. The Rust engine, the TomTom and HERE adapters and the
-Python, Swift and Kotlin bindings work and are tested. The API may still change
+Python, Swift, Kotlin and Go bindings work and are tested. The API may still change
 before 1.0.
 
 ## Try it in your browser
@@ -48,6 +48,7 @@ explains each step, including running the built-in model.
 | Android | Kotlin | `io.github.rohith295:waylingo-android` on Maven Central |
 | iOS, macOS | Swift | Swift Package `https://github.com/Rohith295/waylingo` |
 | Servers, scripts | Python | `pip install waylingo` |
+| Servers, tools | Go | `go get github.com/Rohith295/waylingo-go` |
 | Rust | Rust | crates `waylingo` and `waylingo-reqwest` on crates.io |
 
 Examples for each: the
@@ -65,7 +66,7 @@ Examples for each: the
 | `waylingo-geo` | Route geometry: anchors, windows, polylines |
 | `waylingo-http` | The request and response types shared by the engine and hosts |
 | `waylingo-reqwest` | Ready-made hosts (blocking and async) that send the engine's requests |
-| `waylingo-ffi` | Python, Swift and Kotlin bindings ([guide](crates/waylingo-ffi/README.md)) |
+| `waylingo-ffi` | Python, Swift, Kotlin and Go bindings ([guide](crates/waylingo-ffi/README.md)) |
 
 ## Quick look (Python)
 

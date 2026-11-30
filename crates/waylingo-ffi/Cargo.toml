@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "Python, Swift and Kotlin bindings for Waylingo (UniFFI)."
+description = "Python, Swift, Kotlin and Go bindings for Waylingo (UniFFI)."
 publish = false
 
 [lib]

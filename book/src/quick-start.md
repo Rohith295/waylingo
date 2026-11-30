@@ -1,13 +1,14 @@
 # Quick start
 
-Waylingo is a Rust library with the same API in Python, Swift and Kotlin, so it runs
-in Android and iOS apps, on servers and in scripts:
+Waylingo is a Rust library with the same API in Python, Swift, Kotlin and Go, so it
+runs in Android and iOS apps, on servers and in scripts:
 
 | Where | Language | Install |
 | :--- | :--- | :--- |
 | Android | Kotlin | Gradle: `io.github.rohith295:waylingo-android` ([below](#android-kotlin)) |
 | iOS, macOS | Swift | Swift Package: `https://github.com/Rohith295/waylingo` ([below](#ios-and-macos-swift)) |
 | Servers, scripts | Python | `pip install waylingo` ([below](#python)) |
+| Servers, tools | Go | `go get github.com/Rohith295/waylingo-go` ([below](#go)) |
 | Anything in Rust | Rust | crates `waylingo` and `waylingo-reqwest` ([below](#rust)) |
 
 The current version is 0.1.2. Every example plans one trip and needs a map key (TomTom here) and
@@ -131,6 +132,47 @@ viewModelScope.launch {
 ```
 
 The minimum Android version is 7.0 (API 24).
+
+## Go
+
+```bash
+go get github.com/Rohith295/waylingo-go@v0.1.2
+```
+
+The package links Waylingo's Rust library through cgo, so it needs `CGO_ENABLED=1`
+and a C compiler at build time. Prebuilt libraries are included for macOS 12 or later
+(Apple silicon and Intel) and Linux with glibc 2.35 or later (x86_64 and arm64); they
+are linked into your binary, so nothing extra is needed where it runs. Windows is not
+supported yet.
+
+```go
+import waylingo "github.com/Rohith295/waylingo-go"
+
+app, err := waylingo.NewWaylingo(waylingo.WaylingoConfig{
+	MapProvider: waylingo.MapProviderTomtom,
+	Llm:         waylingo.LlmBackendAnthropic{},
+}, tomtomKey, &anthropicKey, nil)
+if err != nil {
+	log.Fatal(err)
+}
+defer app.Destroy()
+
+out, err := app.PlanBlocking(waylingo.TripInput{
+	Query:           "Drive to Utrecht, coffee halfway",
+	CurrentLocation: &waylingo.LatLng{Lat: 52.3702, Lng: 4.8952},
+})
+if err != nil {
+	log.Fatal(err)
+}
+if out.Status == waylingo.TripStatusFailed {
+	log.Printf("failed: %v", *out.ErrorCode)
+} else {
+	log.Printf("%d stops", len(out.Stops))
+}
+```
+
+Optional arguments are pointers (`nil` for none), and `Destroy` frees the Rust side.
+`Plan` without `Blocking` gives the same result from Waylingo's async runtime.
 
 ## Rust
 
