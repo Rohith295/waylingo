@@ -67,6 +67,12 @@ case "${1:-}" in
     dest="$out/lib/$(go_platform "$target")"
     mkdir -p "$dest"
     cp "target/$target/release/libwaylingo_ffi.a" "$dest/"
+    # Rust's prebuilt standard library carries LLVM bitcode sections, and cgo
+    # refuses ELF archives that contain them ("disallowed LTO section .llvmbc").
+    # The machine code is all there; only the bitcode goes.
+    case "$target" in
+      *-linux-*) objcopy --remove-section=.llvmbc --remove-section=.llvmcmd "$dest/libwaylingo_ffi.a" ;;
+    esac
     ;;
   *)
     sed -n '2,6p' "$0"
