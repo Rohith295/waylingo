@@ -17,7 +17,7 @@
 
 - [Try the demo](demo.md)
 - [Quick start](quick-start.md)
-- [Bindings: Python, Swift, Kotlin](bindings.md)
+- [Bindings: Python, Swift, Kotlin, Go](bindings.md)
 - [Errors](errors.md)
 
 # The project
